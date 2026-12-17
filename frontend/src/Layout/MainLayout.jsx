@@ -41,6 +41,11 @@ export default function MainLayout({ user, isDark, onToggleTheme, onLogout }) {
       icon: <ApartmentOutlined />,
       label: 'Branches',
     },
+    {
+      key: '/users',
+      icon: <UserOutlined />,
+      label: 'Users',
+    },
   ];
 
   return (

@@ -35,8 +35,6 @@ export default function Branch({ user }) {
 
   const isSuperAdmin = user?.role === 'super_admin';
 
-
-
   const fetchBranches = async () => {
     setLoadingList(true);
     try {
