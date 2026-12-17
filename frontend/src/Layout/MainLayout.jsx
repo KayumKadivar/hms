@@ -50,17 +50,18 @@ export default function MainLayout({ user, isDark, onToggleTheme, onLogout }) {
         collapsible
         collapsed={collapsed}
         width={220}
-        collapsedWidth={72}
-        className="hms-surface border-r sticky top-0 h-screen overflow-auto"
+        collapsedWidth={68}
+        theme="light"
+        className="hms-surface border-r hms-border !sticky top-0 h-screen overflow-y-auto select-none"
       >
         <div
-          className={`h-16 flex items-center gap-2.5 border-b hms-border ${
-            collapsed ? 'justify-center px-0' : 'justify-start px-5'
+          className={`h-14 flex items-center gap-2.5 border-b hms-border ${
+            collapsed ? 'justify-center px-0' : 'justify-start px-4'
           }`}
         >
-          <MedicineBoxOutlined className="text-[22px] text-sky-500" />
+          <MedicineBoxOutlined className="text-[20px]" />
           {!collapsed && (
-            <Text strong className="text-base whitespace-nowrap">
+            <Text strong className="text-[15px] whitespace-nowrap">
               HMS Portal
             </Text>
           )}
@@ -71,12 +72,12 @@ export default function MainLayout({ user, isDark, onToggleTheme, onLogout }) {
           selectedKeys={[location.pathname]}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
-          className="!border-r-0 !bg-transparent py-2 px-1.5"
+          className="!border-r-0 !bg-transparent !py-2"
         />
       </Sider>
 
       <Layout className="hms-layout">
-        <Header className="!h-16 !leading-normal hms-surface border-b !px-5 flex items-center justify-between sticky top-0 z-10">
+        <Header className="!h-14 !leading-normal hms-surface border-b !px-4 flex items-center justify-between sticky top-0 z-10">
           <Space size="middle" align="center">
             <Button
               type="text"
@@ -127,7 +128,7 @@ export default function MainLayout({ user, isDark, onToggleTheme, onLogout }) {
           </Space>
         </Header>
 
-        <Content className="p-4">
+        <Content className="p-4 hms-card ">
           <Outlet />
         </Content>
       </Layout>

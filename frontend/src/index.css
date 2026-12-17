@@ -5,18 +5,18 @@
   color-scheme: light;
   --input-bg: #ffffff;
   --input-text: rgba(0, 0, 0, 0.88);
-  --hms-bg-layout: #f1f5f9;
+  --hms-bg-layout: #f5f5f5;
   --hms-bg-surface: #ffffff;
-  --hms-border: #e2e8f0;
+  --hms-border: #e5e5e5;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --input-bg: #111827;
+  --input-bg: #141414;
   --input-text: rgba(255, 255, 255, 0.85);
-  --hms-bg-layout: #0b1120;
-  --hms-bg-surface: #111827;
-  --hms-border: #1e293b;
+  --hms-bg-layout: #0a0a0a;
+  --hms-bg-surface: #141414;
+  --hms-border: #2a2a2a;
 }
 
 .hms-layout {
@@ -28,8 +28,12 @@
   border-color: var(--hms-border) !important;
 }
 
+.hms-card {
+  background-color: var(--hms-bg-surface) !important;
+}
+
 .hms-border {
-  border-color: var(--hms-border) !important;
+  border-bottom:1px solid var(--hms-border) !important;
 }
 
 .hms-user-pill {

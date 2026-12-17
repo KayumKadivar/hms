@@ -21,6 +21,8 @@ import {
   message,
 } from 'antd';
 
+import { getAuthHeaders } from '../../utils/authHeaders';
+
 const { Title } = Typography;
 
 export default function Branch({ user }) {
@@ -33,13 +35,7 @@ export default function Branch({ user }) {
 
   const isSuperAdmin = user?.role === 'super_admin';
 
-  const getAuthHeaders = () => {
-    const token = localStorage.getItem('token');
-    return {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    };
-  };
+
 
   const fetchBranches = async () => {
     setLoadingList(true);
@@ -165,7 +161,7 @@ export default function Branch({ user }) {
       title: 'Address',
       dataIndex: 'address',
       key: 'address',
-      render: (val) => val || '-',
+      render: (val) => val,
     },
     {
       title: 'Actions',
@@ -173,7 +169,7 @@ export default function Branch({ user }) {
       width: isSuperAdmin ? 140 : 80,
       align: 'center',
       render: (_, record) => (
-        <Space size="small">
+        <Space size={0}>
           <Tooltip title="View">
             <Button
               type="text"
