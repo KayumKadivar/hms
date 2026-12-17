@@ -1,0 +1,101 @@
+import { useActionState } from 'react';
+import { Alert, Button, Card, Form, Input, Typography } from 'antd';
+
+const { Title, Text } = Typography;
+
+export default function Login({ onLoginSuccess }) {
+  const [form] = Form.useForm();
+
+  const [state, submitAction, isPending] = useActionState(
+    async (_prevState, values) => {
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: values.username.trim(),
+            password: values.password,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          return { error: data.message || 'Login failed. Please try again.' };
+        }
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        onLoginSuccess?.(data.user);
+        return { error: '' };
+      } catch {
+        return { error: 'Unable to connect to server.' };
+      }
+    },
+    { error: '' }
+  );
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4 bg-slate-100 dark:bg-slate-950">
+      <Card className="w-full max-w-md shadow-lg">
+        <div className="mb-6 text-center">
+          <Title level={3} className="!mb-1">
+            HMS Login
+          </Title>
+          <Text type="secondary">Sign in with your username and password</Text>
+        </div>
+
+        {state.error && (
+          <Alert
+            message={state.error}
+            type="error"
+            showIcon
+            className="mb-4"
+          />
+        )}
+
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={(values) => submitAction(values)}
+          autoComplete="on"
+        >
+          <Form.Item
+            label="Username"
+            name="username"
+            rules={[{ required: true, message: 'Please enter your username' }]}
+          >
+            <Input
+              size="large"
+              placeholder="Enter your username"
+              autoComplete="username"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Password"
+            name="password"
+            rules={[{ required: true, message: 'Please enter your password' }]}
+          >
+            <Input.Password
+              size="large"
+              placeholder="Enter your password"
+              autoComplete="current-password"
+            />
+          </Form.Item>
+
+          <Form.Item className="!mb-0">
+            <Button
+              type="primary"
+              htmlType="submit"
+              size="large"
+              block
+              loading={isPending}
+            >
+              Login
+            </Button>
+          </Form.Item>
+        </Form>
+      </Card>
+    </div>
+  );
+}

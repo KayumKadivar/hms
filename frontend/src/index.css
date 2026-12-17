@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  color-scheme: light;
+  --input-bg: #ffffff;
+  --input-text: rgba(0, 0, 0, 0.88);
+  --hms-bg-layout: #f1f5f9;
+  --hms-bg-surface: #ffffff;
+  --hms-border: #e2e8f0;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --input-bg: #111827;
+  --input-text: rgba(255, 255, 255, 0.85);
+  --hms-bg-layout: #0b1120;
+  --hms-bg-surface: #111827;
+  --hms-border: #1e293b;
+}
+
+.hms-layout {
+  background-color: var(--hms-bg-layout) !important;
+}
+
+.hms-surface {
+  background-color: var(--hms-bg-surface) !important;
+  border-color: var(--hms-border) !important;
+}
+
+.hms-border {
+  border-color: var(--hms-border) !important;
+}
+
+.hms-user-pill {
+  background-color: var(--hms-bg-layout);
+  border: 1px solid var(--hms-border);
+}
+
+.ant-form-item-label > label.ant-form-item-required::before {
+  display: none !important;
+}
+
+.ant-form-item-label > label.ant-form-item-required::after {
+  display: inline-block;
+  margin-inline-start: 4px;
+  color: #ff4d4f;
+  font-size: 14px;
+  font-family: SimSun, sans-serif;
+  line-height: 1;
+  content: '*' !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+  box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+  -webkit-text-fill-color: var(--input-text, rgba(0, 0, 0, 0.88)) !important;
+  caret-color: var(--input-text, rgba(0, 0, 0, 0.88));
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+  box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+  -webkit-text-fill-color: var(--input-text, rgba(0, 0, 0, 0.88)) !important;
+  caret-color: var(--input-text, rgba(0, 0, 0, 0.88));
+  transition: background-color 5000s ease-in-out 0s;
+}
