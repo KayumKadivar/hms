@@ -42,7 +42,8 @@
 }
 
 .ant-form-item-label > label.ant-form-item-required::after {
-  display: inline-block;
+  display: inline-block !important;
+  visibility: visible !important;
   margin-inline-start: 4px;
   color: #ff4d4f;
   font-size: 14px;
