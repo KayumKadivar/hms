@@ -1,4 +1,4 @@
-import { useActionState, useEffect, useState } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -7,18 +7,17 @@ import {
 } from '@ant-design/icons';
 import {
   Alert,
+  App,
   Button,
   Card,
   Descriptions,
   Form,
   Input,
   Modal,
-  Popconfirm,
   Space,
   Table,
   Tooltip,
   Typography,
-  message,
 } from 'antd';
 
 import { getAuthHeaders } from '../../utils/authHeaders';
@@ -26,6 +25,7 @@ import { getAuthHeaders } from '../../utils/authHeaders';
 const { Title } = Typography;
 
 export default function Branch({ user }) {
+  const { message, modal } = App.useApp();
   const [branches, setBranches] = useState([]);
   const [loadingList, setLoadingList] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -33,7 +33,8 @@ export default function Branch({ user }) {
   const [viewingBranch, setViewingBranch] = useState(null);
   const [form] = Form.useForm();
 
-  const isSuperAdmin = user?.role === 'super_admin';
+  const allowedRoles = ['super_admin', 'branch_admin'];
+  const isAllowed = allowedRoles.includes(user?.role);
 
   const fetchBranches = async () => {
     setLoadingList(true);
@@ -138,6 +139,16 @@ export default function Branch({ user }) {
     }
   };
 
+  const confirmDelete = (record) => {
+    modal.confirm({
+      title: 'Delete Branch',
+      content: `Are you sure you want to delete "${record.name}"?`,
+      okText: 'Delete',
+      okButtonProps: { danger: true },
+      onOk: () => handleDelete(record.id),
+    });
+  };
+
   const columns = [
     {
       title: 'ID',
@@ -162,9 +173,24 @@ export default function Branch({ user }) {
       render: (val) => val,
     },
     {
+      title: 'Created At',
+      dataIndex: 'create_at',
+      key: 'create_at',
+      render: (val) =>
+        val
+          ? new Date(val).toLocaleString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+          : '',
+    },
+    {
       title: 'Actions',
       key: 'actions',
-      width: isSuperAdmin ? 140 : 80,
+      width: isAllowed ? 140 : 80,
       align: 'center',
       render: (_, record) => (
         <Space size={0}>
@@ -176,7 +202,7 @@ export default function Branch({ user }) {
               onClick={() => setViewingBranch(record)}
             />
           </Tooltip>
-          {isSuperAdmin && (
+          {isAllowed && (
             <>
               <Tooltip title="Edit">
                 <Button
@@ -186,17 +212,15 @@ export default function Branch({ user }) {
                   onClick={() => openEditModal(record)}
                 />
               </Tooltip>
-              <Popconfirm
-                title="Delete branch?"
-                description="Are you sure you want to delete this branch?"
-                onConfirm={() => handleDelete(record.id)}
-                okText="Delete"
-                okButtonProps={{ danger: true }}
-              >
-                <Tooltip title="Delete">
-                  <Button type="text" size="small" danger icon={<DeleteOutlined />} />
-                </Tooltip>
-              </Popconfirm>
+              <Tooltip title="Delete">
+                <Button
+                  type="text"
+                  size="small"
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={() => confirmDelete(record)}
+                />
+              </Tooltip>
             </>
           )}
         </Space>
@@ -210,7 +234,7 @@ export default function Branch({ user }) {
         <Title level={3} className="!m-0">
           Branches
         </Title>
-        {isSuperAdmin && (
+        {isAllowed && (
           <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
             Add Branch
           </Button>
@@ -244,7 +268,7 @@ export default function Branch({ user }) {
         <Form
           form={form}
           layout="vertical"
-          onFinish={(values) => submitAction(values)}
+          onFinish={(values) => startTransition(() => submitAction(values))}
         >
           <Form.Item
             label="Branch Name"

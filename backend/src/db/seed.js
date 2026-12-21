@@ -9,7 +9,26 @@ async function seed() {
       throw new Error('SEED_ADMIN_PASSWORD is required');
     }
 
-    // 1. Default branch insert karein
+    // 1. Ensure the super admin role exists
+    let roleRes = await pool.query(
+      'SELECT id FROM roles WHERE name = $1 ORDER BY id LIMIT 1',
+      ['super_admin'],
+    );
+
+    if (!roleRes.rows[0]) {
+      roleRes = await pool.query(
+        'INSERT INTO roles (name) VALUES ($1) RETURNING id',
+        ['super_admin'],
+      );
+    }
+
+    const roleId = roleRes.rows[0]?.id;
+
+    if (!roleId) {
+      throw new Error('Could not determine the super admin role ID');
+    }
+
+    // 2. Ensure the default branch exists
     const branchName = 'Main Hospital';
     let branchRes = await pool.query(
       'SELECT id FROM branches WHERE name = $1 ORDER BY id LIMIT 1',
@@ -20,7 +39,6 @@ async function seed() {
       branchRes = await pool.query(
         `INSERT INTO branches (name, city, address)
          VALUES ($1, 'Ahmedabad', 'SG Highway')
-         ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
          RETURNING id`,
         [branchName],
       );
@@ -32,22 +50,25 @@ async function seed() {
       throw new Error('Could not determine the default branch ID');
     }
 
-    // 2. Admin password hash karein
+    // 3. Hash the admin password
     const passwordHash = await bcrypt.hash(adminPassword, 10);
 
-    // 3. Super Admin user insert karein
-    await pool.query(
-      `INSERT INTO users (username, code, password_hash, role_id, branch_id)
-       VALUES (
-         'admin',
-         'ADMIN001',
-         $1,
-         (SELECT id FROM roles WHERE name = 'super_admin'),
-         $2
-       )
-       ON CONFLICT (username) DO NOTHING`,
-      [passwordHash, branchId]
+    // 4. Create the super admin only when neither its username nor code exists
+    const adminRes = await pool.query(
+      `SELECT id FROM users
+       WHERE username = $1 OR code = $2
+       ORDER BY id
+       LIMIT 1`,
+      ['admin', 'ADMIN001'],
     );
+
+    if (!adminRes.rows[0]) {
+      await pool.query(
+        `INSERT INTO users (username, code, password_hash, role_id, branch_id)
+         VALUES ('admin', 'ADMIN001', $1, $2, $3)`,
+        [passwordHash, roleId, branchId],
+      );
+    }
 
     console.log('Seed completed for admin user');
   } catch (err) {

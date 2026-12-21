@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, ConfigProvider } from 'antd';
+import { App as AntdApp, Button, ConfigProvider } from 'antd';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { getAntdTheme } from './config/theme';
 import Login from './Auth/Login';
@@ -34,7 +34,8 @@ const App = () => {
 
   return (
     <ConfigProvider theme={getAntdTheme(isDark)}>
-      <BrowserRouter>
+      <AntdApp>
+        <BrowserRouter>
         <Routes>
           <Route
             path="/login"
@@ -73,7 +74,8 @@ const App = () => {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
+        </BrowserRouter>
+      </AntdApp>
     </ConfigProvider>
   );
 };

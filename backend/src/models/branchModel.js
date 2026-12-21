@@ -2,7 +2,16 @@ const { pool } = require("../db/db");
 
 const getAllBranches = async () => {
   const result = await pool.query(
-    `SELECT id, name, city, address FROM branches ORDER BY name`,
+    `SELECT 
+      id, 
+      name, 
+      city, 
+      address, 
+      create_at, 
+      update_at 
+    FROM branches 
+    WHERE is_active = TRUE 
+    ORDER BY name ASC`,
   );
   return result.rows;
 };
@@ -11,10 +20,11 @@ const createBranch = async ({ name, city, address }) => {
   const result = await pool.query(
     `INSERT INTO branches (name, city, address)
     VALUES($1, $2, $3)
+    
     RETURNING *`,
     [name, city, address || null],
   );
-  return result.rows[0]
+  return result.rows[0];
 };
 
 const updateBranch = async (id, { name, city, address }) => {

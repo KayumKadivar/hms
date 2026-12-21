@@ -1,4 +1,4 @@
-import { useActionState } from 'react';
+import { startTransition, useActionState } from 'react';
 import { Alert, Button, Card, Form, Input, Typography } from 'antd';
 
 const { Title, Text } = Typography;
@@ -35,7 +35,7 @@ export default function Login({ onLoginSuccess }) {
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-slate-100 dark:bg-slate-950">
+    <div className="min-h-screen flex items-center justify-center px-4">
       <Card className="w-full max-w-md shadow-lg">
         <div className="mb-6 text-center">
           <Title level={3} className="!mb-1">
@@ -56,7 +56,7 @@ export default function Login({ onLoginSuccess }) {
         <Form
           form={form}
           layout="vertical"
-          onFinish={(values) => submitAction(values)}
+          onFinish={(values) => startTransition(() => submitAction(values))}
           autoComplete="on"
         >
           <Form.Item

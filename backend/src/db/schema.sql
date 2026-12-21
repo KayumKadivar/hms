@@ -37,3 +37,5 @@ INSERT INTO roles (name) VALUES
   ('nurse'),
   ('pharmacist')
 ON CONFLICT (name) DO NOTHING;
+
+ALTER TABLE branches ADD COLUMN is_active BOOLEAN DEFAULT TRUE;

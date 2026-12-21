@@ -1,84 +1,366 @@
-import React from 'react'
-import {
-  DeleteOutlined,
-  EditOutlined,
-  EyeOutlined,
-  PlusOutlined,
-} from '@ant-design/icons';
-import {
-  Alert,
-  Button,
-  Card,
-  Descriptions,
-  Form,
-  Input,
-  Modal,
-  Popconfirm,
-  Space,
-  Table,
-  Tooltip,
-  Typography,
-  message,
-} from 'antd';
+import { startTransition, useEffect, useState, useActionState } from 'react';
+import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { App, Button, Table, Typography, Modal, Form, Input, Select, Alert, Space, Tooltip } from 'antd';
+import { getAuthHeaders } from '../utils/authHeaders';
 
 
 const { Title } = Typography;
 
-const User = () => {
+const User = ({ user }) => {
+  const { message, modal } = App.useApp();
+  const [users, setUsers] = useState([]);
+  const [loadingList, setLoadingList] = useState(false);
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [roles, setRoles] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [form] = Form.useForm();
+
+  const [editUser, setEditUser] = useState(null);
+
+  const allowedRoles = ['super_admin', 'branch_admin'];
+  const isAllowed = allowedRoles.includes(user?.role);
+
+
+  const fetchUsers = async () => {
+    setLoadingList(true);
+    try {
+      const res = await fetch('/api/users/get-user', {
+        headers: getAuthHeaders(),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setUsers(Array.isArray(json) ? json : json.data || []);
+      } else {
+        message.error(json.message || 'Failed to load users');
+      }
+    } catch {
+      message.error('Unable to connect to server');
+    } finally {
+      setLoadingList(false);
+    }
+  };
+
+  const fetchRoles = async () => {
+    try {
+      const res = await fetch('/api/users/roles', {
+        headers: getAuthHeaders(),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setRoles(json.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to load roles:', err);
+    }
+  };
+
+  const fetchBranches = async () => {
+    try {
+      const res = await fetch('/api/branches', {
+        headers: getAuthHeaders(),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setBranches(json.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to load branches:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+    fetchBranches();
+    fetchRoles();
+  }, []);
+
+  const isSuperAdmin = user?.role === 'super_admin';
+
+  const openCreateModal = () => {
+    setEditUser(null);
+    form.resetFields();
+    if (!isSuperAdmin && user?.branch_id) {
+      form.setFieldValue('branch_id', user.branch_id);
+    }
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (record) => {
+    setEditUser(record);
+    form.setFieldsValue({
+      username: record.username,
+      code: record.code,
+      role_id: record.role_id,
+      branch_id: record.branch_id,
+    });
+    setIsModalOpen(true);
+  };
+
+  const [state, submitAction, isPending] = useActionState(
+    async (_prevState, values) => {
+      try {
+        const isEdit = Boolean(editUser);
+        const url = isEdit
+          ? `/api/users/edit-user/${editUser.id}`
+          : '/api/users/create-user';
+        const method = isEdit ? 'PUT' : 'POST';
+
+        const payload = {
+          username: values.username.trim(),
+          code: values.code.trim(),
+          role_id: values.role_id,
+          branch_id: values.branch_id,
+        };
+        if (!isEdit) {
+          payload.password = values.password;
+        }
+
+        const res = await fetch(url, {
+          method,
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload),
+        });
+
+        const json = await res.json();
+        if (!res.ok) {
+          return { error: json.message || 'Operation failed' };
+        }
+
+        message.success(isEdit ? 'User updated successfully' : 'User created successfully');
+        form.resetFields();
+        setEditUser(null);
+        setIsModalOpen(false);
+        fetchUsers();
+        return { error: '' };
+      } catch {
+        return { error: 'Unable to connect to server.' };
+      }
+    },
+    { error: '' }
+  );
+
+  const handleDelete = async (id) => {
+    try {
+      const res = await fetch(`/api/users/delete-user/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        message.error(json.message || 'Failed to delete user');
+        return;
+      }
+      message.success('User deleted successfully');
+      fetchUsers();
+    } catch {
+      message.error('Unable to connect to server');
+    }
+  };
+
+  const confirmDelete = (record) => {
+    modal.confirm({
+      title: 'Delete User',
+      content: `Are you sure you want to delete "${record.username}"?`,
+      okText: 'Delete',
+      okButtonProps: { danger: true },
+      onOk: () => handleDelete(record.id),
+    });
+  };
 
   const columns = [
-   {
+    {
       title: 'ID',
       dataIndex: 'id',
       key: 'id',
       width: 70,
     },
     {
-      title : 'User Name ',
+      title: 'User Name',
       dataIndex: 'username',
-      key:'username',
+      key: 'username',
+    },
+    {
+      title: 'Code',
+      dataIndex: 'code',
+      key: 'code',
     },
     {
       title: 'Role',
-      dataIndex:'role',
-      key:'role',
+      dataIndex: 'role',
+      key: 'role',
     },
     {
-      title : 'Branch',
-      dataIndex:'branch',
-      key:'branch',
+      title: 'Branch',
+      dataIndex: 'branch',
+      key: 'branch',
+      render: (val) => val || 'All Branches',
     },
     {
-      title : 'Action',
-      dataIndex:'action',
-      key:'action',
-       width: 80
-    }
-
-  ]
+      title: 'Created At',
+      dataIndex: 'create_at',
+      key: 'create_at',
+      render: (val) =>
+        val
+          ? new Date(val).toLocaleString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+          : '',
+    },
+    ...(isAllowed
+      ? [
+        {
+          title: 'Actions',
+          key: 'actions',
+          width: 100,
+          align: 'center',
+          render: (_, record) => (
+            <Space size={0}>
+              <Tooltip title="Edit">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<EditOutlined className="!text-sky-500" />}
+                  onClick={() => openEditModal(record)}
+                />
+              </Tooltip>
+              <Tooltip title="Delete">
+                <Button
+                  type="text"
+                  size="small"
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={() => confirmDelete(record)}
+                />
+              </Tooltip>
+            </Space>
+          ),
+        },
+      ]
+      : []),
+  ];
 
   return (
-    <>
-      <div className='flex items-center justify-between mb-4'>
-          <Title level={3} className="!m-0">
-            User
-          </Title>
-          <Button type= "primary" icon={<PlusOutlined/>}>
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <Title level={3} className="!m-0">
+          Users
+        </Title>
+        {isAllowed && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
             Create User
           </Button>
+        )}
       </div>
 
-      <Table 
-      rowKey="id"
-      size='small'
-      bordered
-      columns={columns}
-      //  loading={loadingList}
-        // pagination={branches.length > 10 ? { pageSize: 10, showSizeChanger: true } : false}
+      <Table
+        rowKey="id"
+        size="small"
+        bordered
+        columns={columns}
+        dataSource={users}
+        loading={loadingList}
+        pagination={
+          users.length > 10 ? { pageSize: 10, showSizeChanger: true } : false
+        }
       />
-    </>
-  )
-}
+
+      <Modal
+        title={editUser ? 'Edit User' : 'Create New User'}
+        open={isModalOpen}
+        onCancel={() => {
+          setIsModalOpen(false);
+          setEditUser(null);
+          form.resetFields();
+        }}
+        footer={null}
+      >
+        {state.error && (
+          <Alert message={state.error} type="error" showIcon className="mb-4" />
+        )}
+
+        <Form
+          form={form}
+          autoComplete="off"
+          layout="vertical"
+          onFinish={(values) => startTransition(() => submitAction(values))}
+        >
+          <Form.Item
+            label="Username"
+            name="username"
+            rules={[{ required: true, message: 'Please enter username' }]}
+          >
+            <Input placeholder="Enter Username" autoComplete="off" />
+          </Form.Item>
+
+          <Form.Item
+            label="User Code"
+            name="code"
+            rules={[{ required: true, message: 'Please enter unique user code' }]}
+          >
+            <Input placeholder="Enter user code" />
+          </Form.Item>
+
+          {!editUser && (
+            <Form.Item
+              label="Password"
+              name="password"
+              rules={[{ required: true, message: 'Please enter password' }]}
+            >
+              <Input.Password placeholder="Enter password" autoComplete="new-password" />
+            </Form.Item>
+          )}
+
+          <Form.Item
+            label="Role"
+            name="role_id"
+            rules={[{ required: true, message: 'Please select a role' }]}
+          >
+            <Select
+              placeholder="Select role"
+              options={roles.map((r) => ({ value: r.id, label: r.name }))}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Branch"
+            name="branch_id"
+            rules={[{ required: true, message: 'Please select a branch' }]}
+          >
+            <Select
+              placeholder="Select branch"
+              disabled={!isSuperAdmin}
+              options={branches.map((b) => ({
+                value: b.id,
+                label: `${b.name} (${b.city})`,
+              }))}
+            />
+          </Form.Item>
+
+          <Form.Item className="!mb-0">
+            <div className="flex justify-end gap-2">
+              <Button
+                onClick={() => {
+                  setIsModalOpen(false);
+                  setEditUser(null);
+                  form.resetFields();
+                }}
+              >
+                Cancel
+              </Button>
+              <Button type="primary" htmlType="submit" loading={isPending}>
+                {editUser ? 'Update User' : 'Create User'}
+              </Button>
+            </div>
+          </Form.Item>
+        </Form>
+      </Modal>
+    </div>
+  );
+};
 
 export default User;
