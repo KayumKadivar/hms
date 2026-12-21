@@ -39,3 +39,23 @@ INSERT INTO roles (name) VALUES
 ON CONFLICT (name) DO NOTHING;
 
 ALTER TABLE branches ADD COLUMN is_active BOOLEAN DEFAULT TRUE;
+
+CREATE TABLE IF NOT EXISTS user_profile (
+  id SERIAL PRIMARY KEY,
+  user_id INT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  first_name VARCHAR(100) NOT NULL,
+  last_name VARCHAR(100) NOT NULL,
+  primary_phone VARCHAR(20) NOT NULL,
+  secondary_phone VARCHAR(20),
+  email VARCHAR(100) NOT NULL,
+  gender VARCHAR(20) NOT NULL,
+  dob DATE NOT NULL,
+  address TEXT NOT NULL,
+  specialization VARCHAR(100) NOT NULL,
+  qualification VARCHAR(100) NOT NULL,
+  experience_years INT DEFAULT 0 NOT NULL,
+  consulation_fee NUMERIC(10, 2) DEFAULT 0,
+  joining_date DATE DEFAULT CURRENT_DATE,
+  create_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
