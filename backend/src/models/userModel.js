@@ -58,10 +58,21 @@ const getAllUser = async ({ role, branch_id }) => {
       roles.name AS role,
       users.create_at,
       users.update_at,
-      branches.name AS branch
+      branches.name AS branch,
+      p.first_name,
+      p.last_name,
+      p.primary_phone AS phone,
+      p.email,
+      p.gender,
+      p.specialization,
+      p.qualification,
+      p.experience_years,
+      p.consulation_fee AS consultation_fee,
+      p.joining_date
     FROM users
     LEFT JOIN roles ON roles.id = users.role_id
     LEFT JOIN branches ON branches.id = users.branch_id
+    LEFT JOIN user_profile p ON p.user_id = users.id
     WHERE users.is_active = TRUE
       ${isSuperAdmin ? "" : "AND users.branch_id = $1 AND roles.name != 'super_admin'"}
     ORDER BY users.id;

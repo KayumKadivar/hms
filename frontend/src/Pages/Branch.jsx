@@ -9,7 +9,6 @@ import {
   Alert,
   App,
   Button,
-  Card,
   Descriptions,
   Form,
   Input,
@@ -20,7 +19,7 @@ import {
   Typography,
 } from 'antd';
 
-import { getAuthHeaders } from '../../utils/authHeaders';
+import { getAuthHeaders } from '../utils/authHeaders';
 
 const { Title } = Typography;
 

@@ -1,10 +1,46 @@
 import { startTransition, useEffect, useState, useActionState } from 'react';
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { App, Button, Table, Typography, Modal, Form, Input, Select, Alert, Space, Tooltip } from 'antd';
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  IdcardOutlined,
+} from '@ant-design/icons';
+import {
+  Alert,
+  App,
+  Button,
+  Form,
+  Input,
+  Modal,
+  Select,
+  Space,
+  Table,
+  Tag,
+  Tooltip,
+  Typography,
+} from 'antd';
 import { getAuthHeaders } from '../utils/authHeaders';
+import UserProfileModal from './UserProfileModal';
 
+const { Title, Text } = Typography;
 
-const { Title } = Typography;
+const ROLE_COLORS = {
+  super_admin: 'purple',
+  branch_admin: 'geekblue',
+  doctor: 'cyan',
+  head_nurse: 'magenta',
+  nurse: 'green',
+  receptionist: 'orange',
+  pharmacist: 'gold',
+};
+
+const formatRole = (role) =>
+  role
+    ? role
+        .split('_')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ')
+    : 'Unknown';
 
 const User = ({ user }) => {
   const { message, modal } = App.useApp();
@@ -21,6 +57,7 @@ const User = ({ user }) => {
   const allowedRoles = ['super_admin', 'branch_admin'];
   const isAllowed = allowedRoles.includes(user?.role);
 
+  const [profileUser, setProfileUser] = useState(null);
 
   const fetchUsers = async () => {
     setLoadingList(true);
@@ -173,22 +210,33 @@ const User = ({ user }) => {
       title: 'ID',
       dataIndex: 'id',
       key: 'id',
-      width: 70,
+      width: 60,
     },
     {
-      title: 'User Name',
-      dataIndex: 'username',
-      key: 'username',
+      title: 'Name',
+      key: 'name',
+      render: (_, record) =>
+        record.first_name || record.last_name
+          ? `${record.first_name || ''} ${record.last_name || ''}`.trim()
+          : record.username,
     },
     {
       title: 'Code',
       dataIndex: 'code',
       key: 'code',
+      width: 130,
+      render: (val) => <Tag className="!m-0">{val}</Tag>,
     },
     {
       title: 'Role',
       dataIndex: 'role',
       key: 'role',
+      width: 130,
+      render: (role) => (
+        <Tag color={ROLE_COLORS[role] || 'default'} className="!m-0">
+          {formatRole(role)}
+        </Tag>
+      ),
     },
     {
       title: 'Branch',
@@ -197,50 +245,63 @@ const User = ({ user }) => {
       render: (val) => val || 'All Branches',
     },
     {
-      title: 'Created At',
-      dataIndex: 'create_at',
-      key: 'create_at',
-      render: (val) =>
-        val
-          ? new Date(val).toLocaleString('en-IN', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          })
-          : '',
+      title: 'Phone',
+      dataIndex: 'phone',
+      key: 'phone',
+      width: 130,
+      render: (val) => val || <Text type="secondary">-</Text>,
+    },
+    {
+      title: 'Email',
+      dataIndex: 'email',
+      key: 'email',
+      render: (val) => val || <Text type="secondary">-</Text>,
+    },
+    {
+      title: 'Specialization',
+      dataIndex: 'specialization',
+      key: 'specialization',
+      render: (val) => val || <Text type="secondary">-</Text>,
     },
     ...(isAllowed
       ? [
-        {
-          title: 'Actions',
-          key: 'actions',
-          width: 100,
-          align: 'center',
-          render: (_, record) => (
-            <Space size={0}>
-              <Tooltip title="Edit">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<EditOutlined className="!text-sky-500" />}
-                  onClick={() => openEditModal(record)}
-                />
-              </Tooltip>
-              <Tooltip title="Delete">
-                <Button
-                  type="text"
-                  size="small"
-                  danger
-                  icon={<DeleteOutlined />}
-                  onClick={() => confirmDelete(record)}
-                />
-              </Tooltip>
-            </Space>
-          ),
-        },
-      ]
+          {
+            title: 'Actions',
+            key: 'actions',
+            width: 110,
+            align: 'center',
+            fixed: 'right',
+            render: (_, record) => (
+              <Space size={2}>
+                <Tooltip title="Profile">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<IdcardOutlined />}
+                    onClick={() => setProfileUser(record)}
+                  />
+                </Tooltip>
+                <Tooltip title="Edit">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<EditOutlined className="!text-sky-500" />}
+                    onClick={() => openEditModal(record)}
+                  />
+                </Tooltip>
+                <Tooltip title="Delete">
+                  <Button
+                    type="text"
+                    size="small"
+                    danger
+                    icon={<DeleteOutlined />}
+                    onClick={() => confirmDelete(record)}
+                  />
+                </Tooltip>
+              </Space>
+            ),
+          },
+        ]
       : []),
   ];
 
@@ -264,8 +325,11 @@ const User = ({ user }) => {
         columns={columns}
         dataSource={users}
         loading={loadingList}
+        scroll={{ x: 1000 }}
         pagination={
-          users.length > 10 ? { pageSize: 10, showSizeChanger: true } : false
+          users.length > 10
+            ? { pageSize: 10, showSizeChanger: true }
+            : false
         }
       />
 
@@ -322,7 +386,7 @@ const User = ({ user }) => {
           >
             <Select
               placeholder="Select role"
-              options={roles.map((r) => ({ value: r.id, label: r.name }))}
+              options={roles.map((r) => ({ value: r.id, label: formatRole(r.name) }))}
             />
           </Form.Item>
 
@@ -359,6 +423,13 @@ const User = ({ user }) => {
           </Form.Item>
         </Form>
       </Modal>
+
+      <UserProfileModal
+        open={Boolean(profileUser)}
+        userRecord={profileUser}
+        onClose={() => setProfileUser(null)}
+        onSaved={fetchUsers}
+      />
     </div>
   );
 };

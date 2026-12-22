@@ -5,8 +5,8 @@ import { getAntdTheme } from './config/theme';
 import Login from './Auth/Login';
 import ProtectedRoute from './Components/ProtectedRoute';
 import MainLayout from './Layout/MainLayout';
-import Branch from './Pages/Branch/Branch';
-import Dashboard from './Pages/Dashboard/Dashboard';
+import Branch from './Pages/Branch';
+import Dashboard from './Pages/Dashboard';
 import User from './Pages/User';
 
 const App = () => {
