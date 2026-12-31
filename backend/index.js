@@ -17,7 +17,7 @@ app.use(apiLogger);
 app.use('/api/auth', authRoutes);
 app.use('/api/branches', branchRoutes);
 app.use('/api/users', userRoutes);
-
+app.use('/api/patients', patientsRoutes);
 
 app.get('/health', async (req, res) => {
   try {
