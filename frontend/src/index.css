@@ -35,7 +35,7 @@ body {
   padding: 0;
   background-color: var(--hms-bg-layout);
   color: var(--hms-text-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .hms-layout {
@@ -89,7 +89,6 @@ body {
 
 .hms-table-wrap {
   width: 100%;
-  overflow-x: auto;
 }
 
 .ant-form-item-label > label.ant-form-item-required::before {

@@ -5,7 +5,7 @@ const { pool, connectDB } = require('./src/db/db');
 const authRoutes = require('./src/routes/authRoutes');
 const branchRoutes = require('./src/routes/branchRoutes');
 const userRoutes = require('./src/routes/userRoutes');
-
+const patientsRoutes = require('./src/routes/patientsRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 4242;

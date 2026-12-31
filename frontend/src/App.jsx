@@ -9,6 +9,7 @@ import MainLayout from './Layout/MainLayout';
 import Branch from './Pages/Branch';
 import Dashboard from './Pages/Dashboard';
 import User from './Pages/User';
+import Patients from './Pages/Patients';
 
 const App = () => {
   const [isDark, setIsDark] = useState(() => {
@@ -77,6 +78,7 @@ const App = () => {
               <Route path="/" element={<Dashboard user={user} />} />
               <Route path="/branches" element={<Branch user={user} />} />
               <Route path="/users" element={<User user={user} />} />
+              <Route path="/patients" element={<Patients user={user} />} />
             </Route>
           </Route>
 

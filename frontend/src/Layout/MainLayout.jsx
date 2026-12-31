@@ -33,6 +33,7 @@ const ROUTE_META = {
   '/': { title: 'Dashboard', section: 'Overview' },
   '/branches': { title: 'Branches', section: 'Administration' },
   '/users': { title: 'Users & Staff', section: 'Administration' },
+  '/patients': {title: 'Patients', section: 'Administration'},
 };
 
 const formatRole = (role) =>
@@ -72,6 +73,11 @@ export default function MainLayout({ user, isDark, onToggleTheme, onLogout }) {
       key: '/users',
       icon: <TeamOutlined />,
       label: 'Users',
+    },
+    {
+      key: '/patients',
+      icon: <UserOutlined />,
+      label: 'Patients',
     },
   ];
 
