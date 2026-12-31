@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { App as AntdApp, Button, ConfigProvider } from 'antd';
+import { MoonOutlined, SunOutlined } from '@ant-design/icons';
+import { App as AntdApp, Button, ConfigProvider, Tooltip } from 'antd';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { getAntdTheme } from './config/theme';
 import Login from './Auth/Login';
@@ -43,11 +44,18 @@ const App = () => {
               user ? (
                 <Navigate to="/" replace />
               ) : (
-                <div className="relative min-h-screen">
+                <div className="relative min-h-screen hms-layout">
                   <div className="fixed top-4 right-4 z-50">
-                    <Button onClick={toggleTheme}>
-                      {isDark ? '☀️ Light' : '🌙 Dark'}
-                    </Button>
+                    <Tooltip
+                      title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                    >
+                      <Button
+                        shape="circle"
+                        aria-label="Toggle theme"
+                        icon={isDark ? <SunOutlined /> : <MoonOutlined />}
+                        onClick={toggleTheme}
+                      />
+                    </Tooltip>
                   </div>
                   <Login onLoginSuccess={setUser} />
                 </div>

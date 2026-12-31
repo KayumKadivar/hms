@@ -1,4 +1,5 @@
 import { startTransition, useActionState } from 'react';
+import { LockOutlined, MedicineBoxOutlined, UserOutlined } from '@ant-design/icons';
 import { Alert, Button, Card, Form, Input, Typography } from 'antd';
 
 const { Title, Text } = Typography;
@@ -35,13 +36,18 @@ export default function Login({ onLoginSuccess }) {
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <Card className="w-full max-w-md shadow-lg">
+    <div className="min-h-screen hms-layout flex items-center justify-center px-4 py-8">
+      <Card className="w-full max-w-md hms-card-elevated" bordered={false}>
         <div className="mb-6 text-center">
+          <div className="hms-brand-badge w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3">
+            <MedicineBoxOutlined className="text-2xl" />
+          </div>
           <Title level={3} className="!mb-1">
-            HMS Login
+            HMS Portal
           </Title>
-          <Text type="secondary">Sign in with your username and password</Text>
+          <Text type="secondary" className="text-sm">
+            Sign in with your username and password
+          </Text>
         </div>
 
         {state.error && (
@@ -66,6 +72,7 @@ export default function Login({ onLoginSuccess }) {
           >
             <Input
               size="large"
+              prefix={<UserOutlined className="text-slate-400" />}
               placeholder="Enter your username"
               autoComplete="username"
             />
@@ -78,12 +85,13 @@ export default function Login({ onLoginSuccess }) {
           >
             <Input.Password
               size="large"
+              prefix={<LockOutlined className="text-slate-400" />}
               placeholder="Enter your password"
               autoComplete="current-password"
             />
           </Form.Item>
 
-          <Form.Item className="!mb-0">
+          <Form.Item className="!mb-0 pt-2">
             <Button
               type="primary"
               htmlType="submit"

@@ -1,7 +1,9 @@
 import { startTransition, useActionState, useEffect, useState } from 'react';
 import {
+  ApartmentOutlined,
   DeleteOutlined,
   EditOutlined,
+  EnvironmentOutlined,
   EyeOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
@@ -9,24 +11,26 @@ import {
   Alert,
   App,
   Button,
+  Card,
   Descriptions,
   Form,
   Input,
   Modal,
   Space,
   Table,
+  Tag,
   Tooltip,
   Typography,
 } from 'antd';
 
 import { getAuthHeaders } from '../utils/authHeaders';
 
-const { Title } = Typography;
+const { Title, Text } = Typography;
 
 export default function Branch({ user }) {
   const { message, modal } = App.useApp();
   const [branches, setBranches] = useState([]);
-  const [loadingList, setLoadingList] = useState(false);
+  const [loadingList, setLoadingList] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingBranch, setEditingBranch] = useState(null);
   const [viewingBranch, setViewingBranch] = useState(null);
@@ -35,28 +39,31 @@ export default function Branch({ user }) {
   const allowedRoles = ['super_admin', 'branch_admin'];
   const isAllowed = allowedRoles.includes(user?.role);
 
-  const fetchBranches = async () => {
-    setLoadingList(true);
-    try {
-      const res = await fetch('/api/branches', {
-        headers: getAuthHeaders(),
-      });
-      const json = await res.json();
-      if (res.ok) {
-        setBranches(Array.isArray(json) ? json : json.data || []);
-      } else {
-        message.error(json.message || 'Failed to load branches');
-      }
-    } catch {
-      message.error('Unable to connect to server');
-    } finally {
-      setLoadingList(false);
-    }
-  };
-
   useEffect(() => {
-    fetchBranches();
-  }, []);
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/branches', {
+          headers: getAuthHeaders(),
+        });
+        const json = await res.json();
+        if (!active) return;
+        if (res.ok) {
+          setBranches(Array.isArray(json) ? json : json.data || []);
+        } else {
+          message.error(json.message || 'Failed to load branches');
+        }
+      } catch {
+        if (active) message.error('Unable to connect to server');
+      } finally {
+        if (active) setLoadingList(false);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [message]);
 
   const openCreateModal = () => {
     setEditingBranch(null);
@@ -153,46 +160,58 @@ export default function Branch({ user }) {
       title: 'ID',
       dataIndex: 'id',
       key: 'id',
-      width: 70,
+      width: 68,
     },
     {
       title: 'Branch Name',
       dataIndex: 'name',
       key: 'name',
+      render: (name) => <Text strong>{name}</Text>,
     },
     {
       title: 'City',
       dataIndex: 'city',
       key: 'city',
+      render: (city) => (
+        <Tag icon={<EnvironmentOutlined />} color="blue" className="!m-0">
+          {city}
+        </Tag>
+      ),
     },
     {
       title: 'Address',
       dataIndex: 'address',
       key: 'address',
-      render: (val) => val,
+      render: (val) => val || <Text type="secondary">-</Text>,
     },
     {
       title: 'Created At',
       dataIndex: 'create_at',
       key: 'create_at',
+      width: 170,
       render: (val) =>
-        val
-          ? new Date(val).toLocaleString('en-IN', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          })
-          : '',
+        val ? (
+          <Text type="secondary" className="text-xs whitespace-nowrap">
+            {new Date(val).toLocaleString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Text>
+        ) : (
+          <Text type="secondary">-</Text>
+        ),
     },
     {
       title: 'Actions',
       key: 'actions',
-      width: isAllowed ? 140 : 80,
+      width: isAllowed ? 120 : 80,
       align: 'center',
+      fixed: 'right',
       render: (_, record) => (
-        <Space size={0}>
+        <Space size={2}>
           <Tooltip title="View">
             <Button
               type="text"
@@ -228,27 +247,55 @@ export default function Branch({ user }) {
   ];
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <Title level={3} className="!m-0">
-          Branches
-        </Title>
+    <Card className="hms-card-elevated" bordered={false}>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-start gap-3">
+          <div className="hms-brand-badge w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
+            <ApartmentOutlined className="text-lg" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Title level={4} className="!m-0">
+                Branches
+              </Title>
+              <Tag color="cyan" className="!m-0">
+                {branches.length} Total
+              </Tag>
+            </div>
+            <Text type="secondary" className="text-xs sm:text-sm">
+              Manage hospital branches, cities, and location addresses
+            </Text>
+          </div>
+        </div>
+
         {isAllowed && (
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={openCreateModal}
+            className="self-start sm:self-auto"
+          >
             Add Branch
           </Button>
         )}
       </div>
 
-      <Table
-        rowKey="id"
-        size="small"
-        bordered
-        columns={columns}
-        dataSource={branches}
-        loading={loadingList}
-        pagination={branches.length > 10 ? { pageSize: 10, showSizeChanger: true } : false}
-      />
+      <div className="hms-table-wrap">
+        <Table
+          rowKey="id"
+          size="small"
+          bordered
+          columns={columns}
+          dataSource={branches}
+          loading={loadingList}
+          scroll={{ x: 760 }}
+          pagination={
+            branches.length > 10
+              ? { pageSize: 10, showSizeChanger: true }
+              : false
+          }
+        />
+      </div>
 
       {/* Create / Edit Modal */}
       <Modal
@@ -259,6 +306,7 @@ export default function Branch({ user }) {
           setEditingBranch(null);
         }}
         footer={null}
+        destroyOnClose
       >
         {state.error && (
           <Alert message={state.error} type="error" showIcon className="mb-4" />
@@ -289,7 +337,7 @@ export default function Branch({ user }) {
             <Input.TextArea rows={3} placeholder="Enter branch address" />
           </Form.Item>
 
-          <Form.Item className="!mb-0">
+          <Form.Item className="!mb-0 pt-2">
             <div className="flex justify-end gap-2">
               <Button
                 onClick={() => {
@@ -313,24 +361,28 @@ export default function Branch({ user }) {
         open={Boolean(viewingBranch)}
         onCancel={() => setViewingBranch(null)}
         footer={[
-          <Button key="close" onClick={() => setViewingBranch(null)}>
+          <Button key="close" type="primary" onClick={() => setViewingBranch(null)}>
             Close
           </Button>,
         ]}
       >
         {viewingBranch && (
-          <Descriptions bordered column={1} size="small">
+          <Descriptions bordered column={1} size="small" className="mt-2">
             <Descriptions.Item label="ID">{viewingBranch.id}</Descriptions.Item>
             <Descriptions.Item label="Branch Name">
-              {viewingBranch.name}
+              <Text strong>{viewingBranch.name}</Text>
             </Descriptions.Item>
-            <Descriptions.Item label="City">{viewingBranch.city}</Descriptions.Item>
+            <Descriptions.Item label="City">
+              <Tag color="blue" className="!m-0">
+                {viewingBranch.city}
+              </Tag>
+            </Descriptions.Item>
             <Descriptions.Item label="Address">
               {viewingBranch.address || '-'}
             </Descriptions.Item>
           </Descriptions>
         )}
       </Modal>
-    </div>
+    </Card>
   );
 }

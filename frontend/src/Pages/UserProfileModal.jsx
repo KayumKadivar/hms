@@ -101,12 +101,12 @@ export default function UserProfileModal({ open, userRecord, onClose, onSaved })
       width={680}
       destroyOnClose
     >
-      <div className="flex items-center gap-3 pb-4 mb-4 border-b border-slate-200">
-        <Avatar size={48} style={{ backgroundColor: '#0284c7', fontWeight: 600 }}>
+      <div className="flex items-center gap-3 pb-4 mb-4 border-b border-slate-200 dark:border-slate-800">
+        <Avatar size={48} className="!bg-sky-600 font-semibold shrink-0">
           {initials}
         </Avatar>
-        <div>
-          <div className="text-lg font-semibold text-slate-800 leading-tight">
+        <div className="min-w-0">
+          <div className="text-lg font-semibold text-slate-900 dark:text-slate-100 leading-tight truncate">
             {userRecord?.first_name
               ? `${userRecord.first_name} ${userRecord.last_name || ''}`.trim()
               : userRecord?.username}
@@ -133,7 +133,7 @@ export default function UserProfileModal({ open, userRecord, onClose, onSaved })
           layout="vertical"
           onFinish={(values) => startTransition(() => submitAction(values))}
         >
-          <Divider orientation="left" orientationMargin={0} className="!mt-0 !mb-3 !text-xs !text-slate-500">
+          <Divider orientation="left" orientationMargin={0} className="!mt-0 !mb-3 !text-xs !text-slate-500 dark:!text-slate-400">
             Personal Details
           </Divider>
 
@@ -194,7 +194,7 @@ export default function UserProfileModal({ open, userRecord, onClose, onSaved })
             </Col>
           </Row>
 
-          <Divider orientation="left" orientationMargin={0} className="!mt-1 !mb-3 !text-xs !text-slate-500">
+          <Divider orientation="left" orientationMargin={0} className="!mt-1 !mb-3 !text-xs !text-slate-500 dark:!text-slate-400">
             Professional Details
           </Divider>
 

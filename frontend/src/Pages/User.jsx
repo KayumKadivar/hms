@@ -1,14 +1,16 @@
-import { startTransition, useEffect, useState, useActionState } from 'react';
+import { startTransition, useActionState, useCallback, useEffect, useState } from 'react';
 import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
   IdcardOutlined,
+  TeamOutlined,
 } from '@ant-design/icons';
 import {
   Alert,
   App,
   Button,
+  Card,
   Form,
   Input,
   Modal,
@@ -45,7 +47,7 @@ const formatRole = (role) =>
 const User = ({ user }) => {
   const { message, modal } = App.useApp();
   const [users, setUsers] = useState([]);
-  const [loadingList, setLoadingList] = useState(false);
+  const [loadingList, setLoadingList] = useState(true);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [roles, setRoles] = useState([]);
@@ -59,8 +61,7 @@ const User = ({ user }) => {
 
   const [profileUser, setProfileUser] = useState(null);
 
-  const fetchUsers = async () => {
-    setLoadingList(true);
+  const fetchUsers = useCallback(async () => {
     try {
       const res = await fetch('/api/users/get-user', {
         headers: getAuthHeaders(),
@@ -76,41 +77,51 @@ const User = ({ user }) => {
     } finally {
       setLoadingList(false);
     }
-  };
-
-  const fetchRoles = async () => {
-    try {
-      const res = await fetch('/api/users/roles', {
-        headers: getAuthHeaders(),
-      });
-      const json = await res.json();
-      if (res.ok) {
-        setRoles(json.data || []);
-      }
-    } catch (err) {
-      console.error('Failed to load roles:', err);
-    }
-  };
-
-  const fetchBranches = async () => {
-    try {
-      const res = await fetch('/api/branches', {
-        headers: getAuthHeaders(),
-      });
-      const json = await res.json();
-      if (res.ok) {
-        setBranches(json.data || []);
-      }
-    } catch (err) {
-      console.error('Failed to load branches:', err);
-    }
-  };
+  }, [message]);
 
   useEffect(() => {
-    fetchUsers();
-    fetchBranches();
-    fetchRoles();
-  }, []);
+    let active = true;
+    const loadInitialData = async () => {
+      try {
+        const [usersRes, branchesRes, rolesRes] = await Promise.all([
+          fetch('/api/users/get-user', { headers: getAuthHeaders() }),
+          fetch('/api/branches', { headers: getAuthHeaders() }),
+          fetch('/api/users/roles', { headers: getAuthHeaders() }),
+        ]);
+
+        const [usersJson, branchesJson, rolesJson] = await Promise.all([
+          usersRes.json(),
+          branchesRes.json(),
+          rolesRes.json(),
+        ]);
+
+        if (!active) return;
+
+        if (usersRes.ok) {
+          setUsers(Array.isArray(usersJson) ? usersJson : usersJson.data || []);
+        } else {
+          message.error(usersJson.message || 'Failed to load users');
+        }
+
+        if (branchesRes.ok) {
+          setBranches(branchesJson.data || []);
+        }
+
+        if (rolesRes.ok) {
+          setRoles(rolesJson.data || []);
+        }
+      } catch {
+        if (active) message.error('Unable to connect to server');
+      } finally {
+        if (active) setLoadingList(false);
+      }
+    };
+
+    loadInitialData();
+    return () => {
+      active = false;
+    };
+  }, [message]);
 
   const isSuperAdmin = user?.role === 'super_admin';
 
@@ -306,32 +317,55 @@ const User = ({ user }) => {
   ];
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <Title level={3} className="!m-0">
-          Users
-        </Title>
+    <Card className="hms-card-elevated" bordered={false}>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-start gap-3">
+          <div className="hms-brand-badge w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
+            <TeamOutlined className="text-lg" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Title level={4} className="!m-0">
+                Users &amp; Staff
+              </Title>
+              <Tag color="cyan" className="!m-0">
+                {users.length} Active
+              </Tag>
+            </div>
+            <Text type="secondary" className="text-xs sm:text-sm">
+              Manage hospital staff accounts, roles, branch assignments, and profiles
+            </Text>
+          </div>
+        </div>
+
         {isAllowed && (
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={openCreateModal}
+            className="self-start sm:self-auto"
+          >
             Create User
           </Button>
         )}
       </div>
 
-      <Table
-        rowKey="id"
-        size="small"
-        bordered
-        columns={columns}
-        dataSource={users}
-        loading={loadingList}
-        scroll={{ x: 1000 }}
-        pagination={
-          users.length > 10
-            ? { pageSize: 10, showSizeChanger: true }
-            : false
-        }
-      />
+      <div className="hms-table-wrap">
+        <Table
+          rowKey="id"
+          size="small"
+          bordered
+          columns={columns}
+          dataSource={users}
+          loading={loadingList}
+          scroll={{ x: 1000 }}
+          pagination={
+            users.length > 10
+              ? { pageSize: 10, showSizeChanger: true }
+              : false
+          }
+        />
+      </div>
 
       <Modal
         title={editUser ? 'Edit User' : 'Create New User'}
@@ -430,7 +464,7 @@ const User = ({ user }) => {
         onClose={() => setProfileUser(null)}
         onSaved={fetchUsers}
       />
-    </div>
+    </Card>
   );
 };
 
